@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin Playlist</title>
+<style>
+  :root { --bg:#fff; --fg:#1a1a1a; --muted:#666; --line:#ddd; --accent:#1f5eff; --danger:#c62828; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16181d; --fg:#eceef2; --muted:#9aa0ac; --line:#2e323b; --accent:#6c93ff; --danger:#ff6b6b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width:560px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:1.4rem; margin:0 0 16px; }
+  h2 { font-size:1.1rem; margin:32px 0 12px; }
+  label { display:block; margin:12px 0 4px; font-size:.9rem; color:var(--muted); }
+  input { width:100%; padding:10px; font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:6px; }
+  button { padding:10px 16px; font:inherit; border:0; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; margin-top:16px; }
+  button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  button.link { background:none; color:var(--muted); padding:0; margin:0; text-decoration:underline; }
+  button.del { background:none; color:var(--danger); margin:0; padding:4px 8px; }
+  .msg { margin-top:12px; font-size:.9rem; min-height:1.3em; }
+  .err { color:var(--danger); }
+  ul { list-style:none; margin:0; padding:0; }
+  li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); }
+  li small { color:var(--muted); display:block; }
+  .top { display:flex; justify-content:space-between; align-items:center; }
+  #inbox li, #gb li { align-items:flex-start; }
+  #inbox .body, #gb .body { min-width:0; }
+  #inbox .txt, #gb .txt { white-space:pre-wrap; overflow-wrap:anywhere; margin:4px 0 0; }
+  #inbox a { color:var(--accent); }
+  .acts { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+  button.ok { background:none; color:var(--accent); margin:0; padding:4px 8px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <!-- LOGIN -->
+  <section id="loginView">
+    <h1>Masuk admin</h1>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username">
+    <label for="password">Kata sandi</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <button id="loginBtn">Masuk</button>
+    <div id="loginMsg" class="msg err"></div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="adminView" hidden>
+    <div class="top">
+      <h1>Kelola playlist</h1>
+      <button id="logoutBtn" class="link">Keluar</button>
+    </div>
+
+    <h2>Tambah lagu</h2>
+    <label for="title">Judul</label>
+    <input id="title" type="text">
+    <label for="artist">Artis</label>
+    <input id="artist" type="text">
+    <label for="file">File MP3</label>
+    <input id="file" type="file" accept="audio/*">
+    <label for="cover">Cover gambar (opsional)</label>
+    <input id="cover" type="file" accept="image/*">
+    <button id="uploadBtn">Upload lagu</button>
+    <div id="uploadMsg" class="msg"></div>
+
+    <h2>Daftar lagu</h2>
+    <ul id="list"></ul>
+
+    <h2>Pesan masuk</h2>
+    <ul id="inbox"></ul>
+
+    <h2>Guestbook</h2>
+    <ul id="gb"></ul>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+  // ISI DENGAN DATA PROYEK SUPABASE KAMU (Project Settings > API)
+  const SUPABASE_URL = "https://pnhfyyfvcyqdovvewomi.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_cz6CzgOI0H0WbSsNd07T-g_bKEz3qHB";
+
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const $ = (id) => document.getElementById(id);
+
+  function show(loggedIn) {
+    $("loginView").hidden = loggedIn;
+    $("adminView").hidden = !loggedIn;
+    if (loggedIn) { loadSongs(); loadMessages(); loadGuestbook(); }
+  }
+
+  async function init() {
+    const { data } = await db.auth.getSession();
+    show(!!data.session);
+  }
+
+  $("loginBtn").onclick = async () => {
+    $("loginMsg").textContent = "";
+    const { error } = await db.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value,
+    });
+    if (error) { $("loginMsg").textContent = "Email atau kata sandi salah."; return; }
+    show(true);
+  };
+
+  $("logoutBtn").onclick = async () => { await db.auth.signOut(); show(false); };
+
+  $("uploadBtn").onclick = async () => {
+    const msg = $("uploadMsg");
+    const title = $("title").value.trim();
+    const artist = $("artist").value.trim();
+    const file = $("file").files[0];
+    msg.className = "msg";
+    if (!title || !file) { msg.className = "msg err"; msg.textContent = "Isi judul dan pilih file MP3."; return; }
+
+    msg.textContent = "Mengupload...";
+    $("uploadBtn").disabled = true;
+    try {
+      const ext = file.name.split(".").pop().toLowerCase();
+      const path = Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+      const up = await db.storage.from("music").upload(path, file, { contentType: file.type });
+      if (up.error) throw up.error;
+      const { data: pub } = db.storage.from("music").getPublicUrl(path);
+      let cover_url = null, cover_path = null;
+      const cover = $("cover").files[0];
+      if (cover) {
+        const cext = cover.name.split(".").pop().toLowerCase();
+        cover_path = "cover-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + cext;
+        const cu = await db.storage.from("music").upload(cover_path, cover, { contentType: cover.type });
+        if (cu.error) throw cu.error;
+        cover_url = db.storage.from("music").getPublicUrl(cover_path).data.publicUrl;
+      }
+      const ins = await db.from("songs").insert({ title, artist, url: pub.publicUrl, file_path: path, cover_url, cover_path });
+      if (ins.error) throw ins.error;
+      $("title").value = ""; $("artist").value = ""; $("file").value = ""; $("cover").value = "";
+      msg.textContent = "Lagu berhasil ditambahkan.";
+      loadSongs();
+    } catch (e) {
+      msg.className = "msg err";
+      msg.textContent = "Gagal upload: " + (e.message || e);
+    } finally {
+      $("uploadBtn").disabled = false;
+    }
+  };
+
+  async function loadSongs() {
+    const { data, error } = await db.from("songs").select("*").order("created_at", { ascending: false });
+    const ul = $("list");
+    ul.textContent = "";
+    if (error) { ul.textContent = "Gagal memuat daftar."; return; }
+    if (!data.length) { ul.textContent = "Belum ada lagu. Tambahkan yang pertama di atas."; return; }
+    data.forEach((s) => {
+      const li = document.createElement("li");
+      const info = document.createElement("div");
+      info.textContent = s.title;
+      const small = document.createElement("small");
+      small.textContent = s.artist || "";
+      info.appendChild(small);
+      const del = document.createElement("button");
+      del.className = "del";
+      del.textContent = "Hapus";
+      del.onclick = () => removeSong(s);
+      li.append(info, del);
+      ul.appendChild(li);
+    });
+  }
+
+  async function removeSong(s) {
+    if (!confirm("Hapus \"" + s.title + "\"?")) return;
+    await db.storage.from("music").remove([s.file_path, s.cover_path].filter(Boolean));
+    await db.from("songs").delete().eq("id", s.id);
+    loadSongs();
+  }
+
+  async function loadMessages() {
+    const { data, error } = await db.from("messages").select("*").order("created_at", { ascending: false });
+    const ul = $("inbox");
+    ul.textContent = "";
+    if (error) { ul.textContent = "Gagal memuat pesan."; return; }
+    if (!data.length) { ul.textContent = "Belum ada pesan."; return; }
+    data.forEach((m) => {
+      const li = document.createElement("li");
+      const body = document.createElement("div");
+      body.className = "body";
+
+      const name = document.createElement("strong");
+      name.textContent = m.name;
+
+      const meta = document.createElement("small");
+      const hasMail = m.email.includes("@");
+      const mail = document.createElement(hasMail ? "a" : "span");
+      if (hasMail) mail.href = "mailto:" + encodeURIComponent(m.email);
+      mail.textContent = m.email;
+      meta.append(mail, " | " + new Date(m.created_at).toLocaleString("id-ID"));
+
+      const txt = document.createElement("p");
+      txt.className = "txt";
+      txt.textContent = m.message;
+
+      body.append(name, meta, txt);
+
+      const del = document.createElement("button");
+      del.className = "del";
+      del.textContent = "Hapus";
+      del.onclick = async () => {
+        if (!confirm("Hapus pesan dari " + m.name + "?")) return;
+        await db.from("messages").delete().eq("id", m.id);
+        loadMessages();
+      };
+
+      li.append(body, del);
+      ul.appendChild(li);
+    });
+  }
+
+  async function loadGuestbook() {
+    const { data, error } = await db.from("guestbook").select("*").order("created_at", { ascending: false });
+    const ul = $("gb");
+    ul.textContent = "";
+    if (error) { ul.textContent = "Gagal memuat guestbook."; return; }
+    if (!data.length) { ul.textContent = "Belum ada entri."; return; }
+    data.forEach((g) => {
+      const li = document.createElement("li");
+      const body = document.createElement("div");
+      body.className = "body";
+
+      const name = document.createElement("strong");
+      name.textContent = g.name;
+
+      const meta = document.createElement("small");
+      meta.textContent = (g.approved ? "Tampil" : "Menunggu persetujuan") + " | " + new Date(g.created_at).toLocaleString("id-ID");
+
+      const txt = document.createElement("p");
+      txt.className = "txt";
+      txt.textContent = g.message;
+
+      body.append(name, meta, txt);
+
+      const acts = document.createElement("div");
+      acts.className = "acts";
+
+      const toggle = document.createElement("button");
+      toggle.className = "ok";
+      toggle.textContent = g.approved ? "Sembunyikan" : "Setujui";
+      toggle.onclick = async () => {
+        await db.from("guestbook").update({ approved: !g.approved }).eq("id", g.id);
+        loadGuestbook();
+      };
+
+      const del = document.createElement("button");
+      del.className = "del";
+      del.textContent = "Hapus";
+      del.onclick = async () => {
+        if (!confirm("Hapus entri dari " + g.name + "?")) return;
+        await db.from("guestbook").delete().eq("id", g.id);
+        loadGuestbook();
+      };
+
+      acts.append(toggle, del);
+      li.append(body, acts);
+      ul.appendChild(li);
+    });
+  }
+
+  init();
+</script>
+</body>
+</html>

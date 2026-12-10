@@ -1,97 +1,1551 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Admin Playlist</title>
-<style>
-  :root { --bg:#fff; --fg:#1a1a1a; --muted:#666; --line:#ddd; --accent:#1f5eff; --danger:#c62828; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#16181d; --fg:#eceef2; --muted:#9aa0ac; --line:#2e323b; --accent:#6c93ff; --danger:#ff6b6b; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
-  main { max-width:560px; margin:0 auto; padding:24px 16px 64px; }
-  h1 { font-size:1.4rem; margin:0 0 16px; }
-  h2 { font-size:1.1rem; margin:32px 0 12px; }
-  label { display:block; margin:12px 0 4px; font-size:.9rem; color:var(--muted); }
-  input { width:100%; padding:10px; font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:6px; }
-  button { padding:10px 16px; font:inherit; border:0; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; margin-top:16px; }
-  button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  button.link { background:none; color:var(--muted); padding:0; margin:0; text-decoration:underline; }
-  button.del { background:none; color:var(--danger); margin:0; padding:4px 8px; }
-  .msg { margin-top:12px; font-size:.9rem; min-height:1.3em; }
-  .err { color:var(--danger); }
-  ul { list-style:none; margin:0; padding:0; }
-  li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); }
-  li small { color:var(--muted); display:block; }
-  .top { display:flex; justify-content:space-between; align-items:center; }
-  #inbox li, #gb li { align-items:flex-start; }
-  #inbox .body, #gb .body { min-width:0; }
-  #inbox .txt, #gb .txt { white-space:pre-wrap; overflow-wrap:anywhere; margin:4px 0 0; }
-  #inbox a { color:var(--accent); }
-  .acts { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
-  button.ok { background:none; color:var(--accent); margin:0; padding:4px 8px; }
-  [hidden] { display:none !important; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin Control Panel</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .form-group textarea {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      box-sizing: border-box;
+      font: inherit;
+      color: inherit;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .form-group textarea:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.35);
+      outline-offset: 2px;
+    }
+  </style>
 </head>
 <body>
+
 <main>
+
   <!-- LOGIN -->
-  <section id="loginView">
-    <h1>Masuk admin</h1>
-    <label for="email">Email</label>
-    <input id="email" type="email" autocomplete="username">
-    <label for="password">Kata sandi</label>
-    <input id="password" type="password" autocomplete="current-password">
-    <button id="loginBtn">Masuk</button>
-    <div id="loginMsg" class="msg err"></div>
+  <section id="loginView" class="login-screen">
+    <div class="login-card">
+      <div class="login-logo">
+  <img src="https://u.pone.rs/gzhilojy.jpg" alt="Logo">
+      </div>
+
+      <div class="login-heading">
+        <small>PRIVATE ACCESS</small>
+        <h1 id="greetingText"></h1>
+        <p>Sign in to your administrator account.</p>
+      </div>
+
+      <label for="email">Email or Username:</label>
+      <input id="email" type="email" placeholder="username" autocomplete="username">
+      
+      <div class="password-wrapper">
+  <input
+    type="password"
+    id="password"
+    placeholder="Password"
+  >
+
+  <button type="button" id="togglePassword" class="toggle-password">
+    <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg"
+      width="20" height="20" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+  </button>
+      </div>
+
+      <button id="loginBtn" class="primary-btn">
+        Sign in <span>[enter]</span>
+      </button>
+
+      <div id="loginMsg" class="msg err"></div>
+      <p class="login-footer">AZRILLY ADMINISTRATION PANEL</p>
+    </div>
   </section>
 
-  <!-- ADMIN -->
+  <!-- ADMIN DASHBOARD -->
   <section id="adminView" hidden>
-    <div class="top">
-      <h1>Kelola playlist</h1>
-      <button id="logoutBtn" class="link">Keluar</button>
+    <div class="dashboard-layout">
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-icon">
+  <img src="https://u.pone.rs/gzhilojy.jpg" alt="Logo">
+          </div>
+          <div>
+            <strong>CONTROL PANEL</strong>
+            <small>BY AZRILLY</small>
+          </div>
+        </div>
+
+        <div class="side-label">MENU</div>
+
+        <nav class="side-nav">
+          <div class="nav-glass"></div>
+          <button class="nav-item active" data-page="dashboard">
+            <span></span> Overview
+          </button>
+          <button class="nav-item" data-page="music">
+            <span></span> Music Library
+          </button>
+          <button class="nav-item" data-page="messages">
+            <span></span> Messages
+          </button>
+          <button class="nav-item" data-page="guestbook">
+            <span></span> Guestbook
+          </button>
+          <button class="nav-item" data-page="portfolio">
+            <span></span> Portfolio
+          </button>
+          <button class="nav-item" data-page="blog">
+            <span></span> Blog
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="admin-profile">
+            <div class="profile-avatar">A</div>
+            <div class="profile-info">
+              <strong>Administrator</strong>
+              <small>Full access</small>
+            </div>
+            <span class="online-dot"></span>
+          </div>
+
+          <button id="logoutBtn" class="logout-btn">
+            <span></span> Sign out
+          </button>
+        </div>
+      </aside>
+
+
+      <!-- MAIN CONTENT -->
+      <div class="dashboard-content">
+
+        <header class="topbar">
+          <div>
+            <small>ADMINISTRATION / CONTROL CENTER</small>
+            <h2 id="pageTitle">Overview</h2>
+          </div>
+          <div class="top-status">
+            <span class="status-dot"></span>
+            System online
+          </div>
+        </header>
+
+        <!-- OVERVIEW -->
+        <section class="page-section" id="page-dashboard">
+          <div class="welcome-card">
+            <div>
+              <span class="eyebrow">YOUR WORKSPACE</span>
+              <h1>Welcome back, Admin.</h1>
+              <p>Manage your music, messages and community.</p>
+            </div>
+            <div class="welcome-symbol">◈</div>
+          </div>
+
+          <!-- ANALYTICS -->
+<div class="analytics-panel">
+  <div class="analytics-header">
+    <div>
+      <h3>Analytics Overview</h3>
+      <p>Ringkasan data playlist</p>
+    </div>
+    <span class="analytics-badge">LIVE DATA</span>
+  </div>
+
+  <div class="analytics-chart">
+    <canvas id="analyticsChart"></canvas>
+  </div>
+</div>
+
+          <!-- SYSTEM HEALTH -->
+<div class="health-panel">
+  <div class="health-header">
+    <div>
+      <h3>System Health</h3>
+      <p>Live system monitoring</p>
     </div>
 
-    <h2>Tambah lagu</h2>
-    <label for="title">Judul</label>
-    <input id="title" type="text">
-    <label for="artist">Artis</label>
-    <input id="artist" type="text">
-    <label for="file">File MP3</label>
-    <input id="file" type="file" accept="audio/*">
-    <label for="cover">Cover gambar (opsional)</label>
-    <input id="cover" type="file" accept="image/*">
-    <button id="uploadBtn">Upload lagu</button>
-    <div id="uploadMsg" class="msg"></div>
+    <button id="refreshHealth" onclick="loadSystemHealth()">
+      ↻ Refresh
+    </button>
+  </div>
 
-    <h2>Daftar lagu</h2>
-    <ul id="list"></ul>
+  <div class="health-grid">
+    <div class="health-item">
+      <span>Supabase</span>
+      <strong id="supabaseStatus">Checking...</strong>
+    </div>
 
-    <h2>Pesan masuk</h2>
-    <ul id="inbox"></ul>
+    <div class="health-item">
+      <span>Database</span>
+      <strong id="databaseStatus">Checking...</strong>
+    </div>
 
-    <h2>Guestbook</h2>
-    <ul id="gb"></ul>
-  </section>
+    <div class="health-item">
+      <span>Storage</span>
+      <strong id="storageStatus">Checking...</strong>
+    </div>
+
+    <div class="health-item">
+      <span>Response Time</span>
+      <strong id="healthLatency">-- ms</strong>
+    </div>
+  </div>
+
+  <div class="health-footer">
+    <span class="health-pulse"></span>
+    <small id="healthUpdated">Waiting for system check...</small>
+  </div>
+</div>
+
+          <!-- VISITOR ANALYTICS -->
+<div class="visitor-panel">
+
+  <div class="visitor-header">
+    <div>
+      <h3>Visitor Analytics</h3>
+      <p>Website traffic overview</p>
+    </div>
+
+    <button id="refreshVisitors" onclick="loadVisitorAnalytics()">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <div class="visitor-stats">
+    <div class="visitor-stat">
+      <span>Total Visitors</span>
+      <strong id="totalVisitors">--</strong>
+      <small>All recorded sessions</small>
+    </div>
+
+    <div class="visitor-stat">
+      <span>Live Visitors</span>
+      <strong id="liveVisitors">--</strong>
+      <small>Active in last 2 minutes</small>
+    </div>
+  </div>
+
+  <div class="visitor-chart-card">
+    <div class="visitor-section-title">
+      <h4>Visitor Traffic</h4>
+      <span>Last 7 days</span>
+    </div>
+
+    <div class="visitor-chart">
+      <canvas id="visitorChart"></canvas>
+    </div>
+  </div>
+
+  <div class="visitor-device-card">
+    <div class="visitor-section-title">
+      <h4>Devices</h4>
+      <span>Visitor breakdown</span>
+    </div>
+
+    <div class="device-grid">
+      <div class="device-item">
+        <span>Mobile</span>
+        <strong id="mobileVisitors">--</strong>
+      </div>
+
+      <div class="device-item">
+        <span>Tablet</span>
+        <strong id="tabletVisitors">--</strong>
+      </div>
+
+      <div class="device-item">
+        <span>Desktop</span>
+        <strong id="desktopVisitors">--</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="recent-visitors-card">
+    <div class="visitor-section-title">
+      <h4>Recent Visitors</h4>
+      <span>Latest sessions</span>
+    </div>
+
+    <div id="recentVisitors" class="recent-visitors">
+      <p>Loading visitors...</p>
+    </div>
+  </div>
+
+  <div class="visitor-footer">
+    <span class="health-pulse"></span>
+    <small id="visitorUpdated">Waiting for data...</small>
+  </div>
+
+</div>
+
+          <!-- MOST VISITED PAGES -->
+<div class="most-pages-panel">
+  <div class="visitor-section-title">
+    <div>
+      <h3>Most Visited Pages</h3>
+      <p>Most popular pages on your website</p>
+    </div>
+  </div>
+
+  <div id="mostVisitedPages" class="most-pages-list">
+    <p>Loading pages...</p>
+  </div>
+</div>
+
+          <div class="section-heading">
+            <div>
+              <h3>Overview</h3>
+              <p>Your platform at a glance.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-top">
+                <span>Total Songs</span>
+                <img
+                  class="stat-icon"
+                src="https://u.pone.rs/rjylaluv.png"
+                alt=music"
+                >
+              </div>
+              <h2 id="statSongs">—</h2>
+              <small>Music library</small>
+            </div>
+
+            <!-- ACTIVITY LOG -->
+<div class="activity-panel">
+  <div class="activity-header">
+    <div>
+      <h3>Recent Activity</h3>
+      <p>Latest administrator activities</p>
+    </div>
+    <span class="activity-badge">ACTIVITY LOG</span>
+  </div>
+
+  <div id="activityLog" class="activity-list">
+    <div class="activity-empty">Loading activities...</div>
+  </div>
+</div>
+
+            <div class="stat-card">
+              <div class="stat-top">
+                <span>Messages</span>
+                <img
+  class="stat-icon"
+  src="https://u.pone.rs/hvgrmgcu.png"
+  alt="Mail"
+>
+              </div>
+              <h2 id="statMessages">—</h2>
+              <small>Incoming messages</small>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-top">
+                <span>Guestbook</span>
+                <img
+                  class="stat-icon"
+                src="https://u.pone.rs/octwjenx.png"
+                alt=book"
+                >
+              </div>
+              <h2 id="statGuestbook">—</h2>
+              <small>Community entries</small>
+            </div>
+          </div>
+
+          <div class="overview-note">
+            <div class="note-icon">✦</div>
+            <div>
+              <strong>Everything is under control.</strong>
+              <p>Choose a section from the sidebar to manage your platform.</p>
+            </div>
+          </div>
+        </section>
+
+        
+<!-- MUSIC -->
+<section class="page-section" id="page-music" hidden>
+
+  <div class="section-heading">
+    <div>
+      <h3>Music Library</h3>
+      <p>Your personal music collection.</p>
+    </div>
+    <span class="section-tag">MUSIC</span>
+  </div>
+
+  <div class="music-layout">
+
+    <div class="panel upload-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="mini-label">NEW TRACK</span>
+          <h3>Add New Song</h3>
+          <p>Add music to your collection.</p>
+        </div>
+        <img
+  class="panel-icon"
+  src="https://u.pone.rs/rjylaluv.png"
+  alt="Panel Icon"
+>
+      </div>
+
+      <div class="form-group">
+        <label for="title">Song Title</label>
+        <input id="title" type="text" placeholder="Enter song title">
+      </div>
+
+      <div class="form-group">
+        <label for="artist">Artist</label>
+        <input id="artist" type="text" placeholder="Enter artist name">
+      </div>
+
+      <div class="form-group">
+        <label for="file">Audio File</label>
+        <input id="file" type="file" accept="audio/*">
+      </div>
+
+      <div class="form-group">
+        <label for="cover">Cover Artwork <small>Optional</small></label>
+        <input id="cover" type="file" accept="image/*">
+      </div>
+
+      <button id="uploadBtn" class="primary-btn">
+        Upload Song <span>[click]</span>
+      </button>
+      <div id="uploadMsg" class="msg"></div>
+    </div>
+
+    <div class="panel tracks-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="mini-label">COLLECTION</span>
+          <h3>Your Tracks</h3>
+          <p>Manage your uploaded music.</p>
+        </div>
+        <img
+  class="panel-icon"
+  src="https://u.pone.rs/rjylaluv.png"
+  alt="Panel Icon"
+>
+      </div>
+
+      <ul id="list" class="data-list"></ul>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- MESSAGES -->
+<section class="page-section" id="page-messages" hidden>
+
+  <div class="section-heading">
+    <div>
+      <h3>Messages</h3>
+      <p>Stay connected with your visitors.</p>
+    </div>
+    <span class="section-tag">INBOX</span>
+  </div>
+
+  <div class="panel messages-panel">
+    <div class="panel-heading">
+      <div>
+        <span class="mini-label">COMMUNICATION</span>
+        <h3>Inbox</h3>
+        <p>Messages received from your website.</p>
+      </div>
+      <img
+  class="panel-icon"
+  src="https://u.pone.rs/hvgrmgcu.png"
+  alt="Panel Icon"
+>
+    </div>
+
+    <ul id="inbox" class="data-list"></ul>
+  </div>
+
+</section>
+
+
+<!-- GUESTBOOK -->
+<section class="page-section" id="page-guestbook" hidden>
+
+  <div class="section-heading">
+    <div>
+      <h3>Guestbook</h3>
+      <p>Manage your community interactions.</p>
+    </div>
+    <span class="section-tag">COMMUNITY</span>
+  </div>
+
+  <div class="panel guestbook-panel">
+    <div class="panel-heading">
+      <div>
+        <span class="mini-label">VISITOR WALL</span>
+        <h3>Community Entries</h3>
+        <p>Review and moderate visitor submissions.</p>
+      </div>
+      <img
+  class="panel-icon"
+  src="https://u.pone.rs/octwjenx.png"
+  alt="Panel Icon"
+>
+    </div>
+
+    <ul id="gb" class="data-list"></ul>
+  </div>
+
+</section>
+
+<!-- PORTFOLIO -->
+<section class="page-section" id="page-portfolio" hidden>
+
+  <div class="section-heading">
+    <div>
+      <h3>Portfolio</h3>
+      <p>Manage the projects shown on your website.</p>
+    </div>
+    <span class="section-tag">PROJECTS</span>
+  </div>
+
+  <div class="music-layout">
+
+    <div class="panel upload-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="mini-label">NEW PROJECT</span>
+          <h3>Add New Project</h3>
+          <p>Publish a project to your portfolio.</p>
+        </div>
+        <img class="panel-icon" src="https://u.pone.rs/aenjenfq.png" alt="Panel Icon">
+      </div>
+
+      <div class="form-group">
+        <label for="pTitle">Project Title</label>
+        <input id="pTitle" type="text" maxlength="100" placeholder="Enter project title">
+      </div>
+
+      <div class="form-group">
+  <label>Category</label>
+
+  <input type="hidden" id="pCat" value="Web design">
+
+  <div class="custom-dropdown" id="portfolioDropdown">
+    <button type="button" class="dropdown-trigger">
+      <span>Web design</span>
+      <span class="dropdown-arrow">⌄</span>
+    </button>
+
+    <div class="dropdown-menu">
+      <button type="button" data-value="Web design">Web design</button>
+      <button type="button" data-value="Applications">Applications</button>
+      <button type="button" data-value="Web development">Web development</button>
+    </div>
+  </div>
+      </div>
+
+      <div class="form-group">
+        <label for="pImg">Project Image <small>(optional)</small></label>
+        <input id="pImg" type="file" accept="image/*">
+      </div>
+
+      <button id="pBtn" class="primary-btn">
+        Add Project <span>[click]</span>
+      </button>
+      <div id="pMsg" class="msg"></div>
+    </div>
+
+    <div class="panel tracks-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="mini-label">COLLECTION</span>
+          <h3>Your Projects</h3>
+          <p>Manage your published projects.</p>
+        </div>
+        <img class="panel-icon" src="https://u.pone.rs/aenjenfq.png" alt="Panel Icon">
+      </div>
+
+      <ul id="pList" class="data-list"></ul>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- BLOG -->
+<section class="page-section" id="page-blog" hidden>
+
+  <div class="section-heading">
+    <div>
+      <h3>Blog</h3>
+      <p>Write and manage the posts shown on your website.</p>
+    </div>
+    <span class="section-tag">POSTS</span>
+  </div>
+
+  <div class="music-layout">
+
+    <div class="panel upload-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="mini-label">NEW POST</span>
+          <h3>Write New Post</h3>
+          <p>Publish a new article to your blog.</p>
+        </div>
+        <img class="panel-icon" src="https://u.pone.rs/ensxmswe.png" alt="Panel Icon">
+      </div>
+
+      <div class="form-group">
+        <label for="bTitle">Post Title</label>
+        <input id="bTitle" type="text" maxlength="150" placeholder="Enter post title">
+      </div>
+
+      <div class="form-group">
+        <label for="bCat">Category</label>
+        <input id="bCat" type="text" maxlength="40" placeholder="Umum">
+      </div>
+
+      <div class="form-group">
+        <label for="bDate">Publish Date <small>Optional, default today</small></label>
+        <input id="bDate" type="date">
+      </div>
+
+      <div class="form-group">
+        <label for="bBody">Content</label>
+        <textarea id="bBody" maxlength="20000" placeholder="Write your post here"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="bImg">Banner Image <small>Optional</small></label>
+        <input id="bImg" type="file" accept="image/*">
+      </div>
+
+      <button id="bBtn" class="primary-btn">
+        Publish Post <span>[click]</span>
+      </button>
+      <div id="bMsg" class="msg"></div>
+    </div>
+
+    <div class="panel tracks-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="mini-label">ARCHIVE</span>
+          <h3>Your Posts</h3>
+          <p>Manage your published posts.</p>
+        </div>
+        <img class="panel-icon" src="https://u.pone.rs/ensxmswe.png" alt="Panel Icon">
+      </div>
+
+      <ul id="bList" class="data-list"></ul>
+    </div>
+
+  </div>
+</section>
+
+        <!-- EDIT SONG MODAL -->
+<div class="edit-modal" id="editSongModal" hidden>
+  <div class="edit-modal-box">
+
+    <div class="edit-modal-heading">
+      <div>
+        <span class="mini-label">MUSIC MANAGEMENT</span>
+        <h3>Edit Song</h3>
+        <p>Update your track information.</p>
+      </div>
+      <button type="button" id="editSongClose" class="edit-close">×</button>
+    </div>
+
+    <div class="form-group">
+      <label for="editSongTitle">Song Title</label>
+      <input id="editSongTitle" type="text" placeholder="Song title">
+    </div>
+
+    <div class="form-group">
+      <label for="editSongArtist">Artist</label>
+      <input id="editSongArtist" type="text" placeholder="Artist name">
+    </div>
+
+    <div class="form-group">
+      <label for="editSongCover">New Cover Artwork</label>
+      <input id="editSongCover" type="file" accept="image/*">
+      <small class="edit-hint">Leave empty to keep the current cover.</small>
+    </div>
+
+    <div id="editSongMsg" class="msg"></div>
+
+    <div class="edit-modal-actions">
+      <button type="button" id="editSongCancel" class="edit-cancel">
+        Cancel
+      </button>
+      <button type="button" id="editSongSave" class="primary-btn">
+        Save Changes
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- DELETE CONFIRMATION MODAL -->
+<div id="deleteModal" class="delete-modal">
+  <div class="delete-modal-card">
+    <div class="delete-modal-icon">✦</div>
+
+    <h3 id="deleteTitle">Delete Item?</h3>
+    <p id="deleteDescription">
+      This action cannot be undone.
+    </p>
+
+    <div class="delete-modal-actions">
+      <button id="cancelDelete">Cancel</button>
+      <button id="confirmDelete">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toastContainer" class="toast-container"></div>        
+
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>        
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+
 <script>
-  // ISI DENGAN DATA PROYEK SUPABASE KAMU (Project Settings > API)
   const SUPABASE_URL = "https://pnhfyyfvcyqdovvewomi.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_cz6CzgOI0H0WbSsNd07T-g_bKEz3qHB";
 
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const $ = (id) => document.getElementById(id);
 
+
+
+  function updateLoginTheme() {
+  const screen = $("loginView");
+  const hour = new Date().getHours();
+  const minute = new Date().getMinutes();
+  const time = hour + minute / 60;
+
+  screen.classList.remove(
+    "theme-morning",
+    "theme-day",
+    "theme-sunset",
+    "theme-night"
+  );
+
+  if (time >= 5 && time < 8) {
+    screen.classList.add("theme-morning");
+  } else if (time >= 8 && time < 16) {
+    screen.classList.add("theme-day");
+  } else if (time >= 16 && time < 19) {
+    screen.classList.add("theme-sunset");
+  } else {
+    screen.classList.add("theme-night");
+  }
+}
+
+updateLoginTheme();
+setInterval(updateLoginTheme, 30000);
+
+
+  function updateGreeting() {
+  const hour = new Date().getHours();
+  let greeting;
+
+  if (hour >= 5 && hour < 12) {
+    greeting = "Good Morning.";
+  } else if (hour >= 12 && hour < 17) {
+    greeting = "Good Afternoon.";
+  } else if (hour >= 17 && hour < 21) {
+    greeting = "Good Evening.";
+  } else {
+    greeting = "Good Night.";
+  }
+
+  $("greetingText").textContent = greeting;
+}
+
+updateGreeting();
+
+
+  /* =========================
+   CUSTOM CONFIRMATION
+========================= */
+
+function customConfirm(title, description) {
+  return new Promise((resolve) => {
+    const modal = $("deleteModal");
+
+    $("deleteTitle").textContent = title;
+    $("deleteDescription").textContent = description;
+
+    modal.classList.add("show");
+
+    const cancel = $("cancelDelete");
+    const confirm = $("confirmDelete");
+
+    function finish(result) {
+      modal.classList.remove("show");
+
+      cancel.removeEventListener("click", cancelAction);
+      confirm.removeEventListener("click", confirmAction);
+
+      resolve(result);
+    }
+
+    function cancelAction() {
+      finish(false);
+    }
+
+    function confirmAction() {
+      finish(true);
+    }
+
+    cancel.addEventListener("click", cancelAction);
+    confirm.addEventListener("click", confirmAction);
+  });
+}
+
+/* =========================
+   CUSTOM TOAST
+========================= */
+
+function showToast(title, message, icon = "✓") {
+  const container = $("toastContainer");
+
+  const toast = document.createElement("div");
+  toast.className = "custom-toast";
+
+  const symbol = document.createElement("div");
+  symbol.className = "toast-icon";
+  symbol.textContent = icon;
+
+  const textBox = document.createElement("div");
+  textBox.className = "toast-text";
+
+  const strong = document.createElement("strong");
+  strong.textContent = title;
+
+  const small = document.createElement("small");
+  small.textContent = message;
+
+  textBox.append(strong, small);
+  toast.append(symbol, textBox);
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.classList.add("hide");
+
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+  async function logActivity(action, details) {
+  const { data: { user } } = await db.auth.getUser();
+
+  if (!user) return;
+
+  const { error } = await db
+    .from("activity_logs")
+    .insert({
+      user_id: user.id,
+      action: action,
+      details: details
+    });
+
+  if (error) {
+    console.error("Activity Log Error:", error);
+  }
+  }
+
+  async function loadActivityLogs() {
+  const container = $("activityLog");
+
+  const { data, error } = await db
+    .from("activity_logs")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(10);
+
+  if (error) {
+  console.error("Activity Log Error:", error);
+
+  container.textContent = "Error: " + error.message;
+  return;
+  }
+
+  container.textContent = "";
+
+  if (!data.length) {
+    container.textContent = "Belum ada aktivitas.";
+    container.className = "activity-list activity-empty";
+    return;
+  }
+
+  container.className = "activity-list";
+
+  data.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "activity-item";
+
+    const icon = document.createElement("div");
+    icon.className = "activity-icon";
+    icon.textContent = "✦";
+
+    const info = document.createElement("div");
+    info.className = "activity-info";
+
+    const title = document.createElement("strong");
+    title.textContent = item.action;
+
+    const details = document.createElement("small");
+    details.textContent = item.details || "";
+
+    const time = document.createElement("span");
+    time.className = "activity-time";
+
+    time.textContent = new Date(item.created_at)
+      .toLocaleString("id-ID", {
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+    info.append(title, details);
+    row.append(icon, info, time);
+    container.appendChild(row);
+  });
+  }
+
+
+  let analyticsChart;
+
+async function loadAnalytics() {
+  const [songs, messages, guestbook] = await Promise.all([
+    db.from("songs").select("id", { count: "exact", head: true }),
+    db.from("messages").select("id", { count: "exact", head: true }),
+    db.from("guestbook").select("id", { count: "exact", head: true })
+  ]);
+
+  const canvas = $("analyticsChart");
+  if (!canvas) return;
+
+  if (songs.error || messages.error || guestbook.error) {
+    console.error("Gagal memuat analytics");
+    return;
+  }
+
+  if (analyticsChart) analyticsChart.destroy();
+
+  analyticsChart = new Chart(canvas, {
+    type: "bar",
+    data: {
+      labels: ["Songs", "Messages", "Guestbook"],
+      datasets: [{
+        label: "Total Data",
+        data: [
+          songs.count || 0,
+          messages.count || 0,
+          guestbook.count || 0
+        ],
+        backgroundColor: [
+          "rgba(255,255,255,.8)",
+          "rgba(150,180,255,.8)",
+          "rgba(180,150,255,.8)"
+        ],
+        borderColor: [
+          "#fff",
+          "#96b4ff",
+          "#b496ff"
+        ],
+        borderWidth: 1,
+        borderRadius: 10,
+        barThickness: 45
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        x: {
+          ticks: { color: "#aaa" },
+          grid: { display: false }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: {
+            color: "#aaa",
+            precision: 0
+          },
+          grid: {
+            color: "rgba(255,255,255,.08)"
+          }
+        }
+      }
+    }
+  });
+}
+
+  $("togglePassword").onclick = () => {
+  const password = $("password");
+  const icon = $("eyeIcon");
+
+  const isHidden = password.type === "password";
+
+  password.type = isHidden ? "text" : "password";
+
+  icon.innerHTML = isHidden
+    ? `
+      <path d="M3 3l18 18"/>
+      <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+      <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-4 4.8"/>
+      <path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.2 0 2.3-.2 3.3-.6"/>
+    `
+    : `
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+      <circle cx="12" cy="12" r="3"/>
+    `;
+};
+
+  async function loadSystemHealth() {
+  const refresh = $("refreshHealth");
+
+  refresh.disabled = true;
+  refresh.textContent = "Checking...";
+
+  const setStatus = (id, text, type) => {
+    const el = $(id);
+    el.textContent = text;
+    el.className = type;
+  };
+
+  // DATABASE CHECK
+  const start = performance.now();
+
+  const { error: dbError } = await db
+    .from("songs")
+    .select("id", { head: true, count: "exact" });
+
+  const latency = Math.round(performance.now() - start);
+
+  if (dbError) {
+    setStatus("supabaseStatus", "Check Failed", "error");
+    setStatus("databaseStatus", "Unavailable / No Access", "error");
+  } else {
+    setStatus("supabaseStatus", "Online", "online");
+    setStatus("databaseStatus", "Connected", "online");
+  }
+
+  $("healthLatency").textContent =
+    dbError ? "-- ms" : latency + " ms";
+
+  // STORAGE CHECK
+  const { error: storageError } = await db.storage
+    .from("music")
+    .list("", { limit: 1 });
+
+  if (storageError) {
+    setStatus("storageStatus", "No Access / Error", "warning");
+  } else {
+    setStatus("storageStatus", "Connected", "online");
+  }
+
+  $("healthUpdated").textContent =
+    "Last checked: " +
+    new Date().toLocaleTimeString("id-ID");
+
+  refresh.disabled = false;
+  refresh.textContent = "↻ Refresh";
+  }
+
+  // ==============================
+// VISITOR ANALYTICS
+// ==============================
+
+let visitorChartInstance;
+
+async function loadVisitorAnalytics() {
+  const refresh = $("refreshVisitors");
+
+  refresh.disabled = true;
+  refresh.textContent = "Loading...";
+
+  try {
+    const now = new Date();
+    const activeSince = new Date(now.getTime() - 2 * 60 * 1000);
+
+    // TOTAL VISITORS
+    const totalQuery = db
+      .from("visitor_sessions")
+      .select("session_id", {
+        count: "exact",
+        head: true
+      });
+
+    // LIVE VISITORS
+    const liveQuery = db
+      .from("visitor_sessions")
+      .select("session_id", {
+        count: "exact",
+        head: true
+      })
+      .gte("last_seen", activeSince.toISOString());
+
+    // DEVICE COUNTS
+    const deviceQuery = (device) => db
+      .from("visitor_sessions")
+      .select("session_id", {
+        count: "exact",
+        head: true
+      })
+      .eq("device_type", device);
+
+    // RECENT VISITORS
+    const recentQuery = db
+      .from("visitor_sessions")
+      .select("page, device_type, last_seen")
+      .order("last_seen", { ascending: false })
+      .limit(10);
+
+    // LAST 7 DAYS
+    const startDate = new Date();
+    startDate.setHours(0, 0, 0, 0);
+    startDate.setDate(startDate.getDate() - 6);
+
+    const chartQuery = db
+      .from("visitor_sessions")
+      .select("first_seen")
+      .gte("first_seen", startDate.toISOString());
+
+    const [
+      total,
+      live,
+      mobile,
+      tablet,
+      desktop,
+      recent,
+      chartData
+    ] = await Promise.all([
+      totalQuery,
+      liveQuery,
+      deviceQuery("Mobile"),
+      deviceQuery("Tablet"),
+      deviceQuery("Desktop"),
+      recentQuery,
+      chartQuery
+    ]);
+
+    const results = [
+      total, live, mobile, tablet,
+      desktop, recent, chartData
+    ];
+
+    const failed = results.find(result => result.error);
+
+    if (failed) {
+      throw failed.error;
+    }
+
+    $("totalVisitors").textContent = total.count ?? 0;
+    $("liveVisitors").textContent = live.count ?? 0;
+
+    $("mobileVisitors").textContent = mobile.count ?? 0;
+    $("tabletVisitors").textContent = tablet.count ?? 0;
+    $("desktopVisitors").textContent = desktop.count ?? 0;
+
+    // BUILD 7-DAY CHART
+    const labels = [];
+    const values = [];
+
+    for (let i = 0; i < 7; i++) {
+      const date = new Date(startDate);
+      date.setDate(startDate.getDate() + i);
+
+      labels.push(
+        date.toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "short"
+        })
+      );
+
+      const count = (chartData.data || []).filter(item => {
+        const visitDate = new Date(item.first_seen);
+
+        return visitDate.toDateString() === date.toDateString();
+      }).length;
+
+      values.push(count);
+    }
+
+    const canvas = $("visitorChart");
+
+    if (visitorChartInstance) {
+      visitorChartInstance.destroy();
+    }
+
+    visitorChartInstance = new Chart(canvas, {
+      type: "line",
+
+      data: {
+        labels: labels,
+
+        datasets: [{
+          label: "Visitors",
+          data: values,
+
+          borderColor: "#91baff",
+          backgroundColor: "rgba(145,186,255,.12)",
+
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+
+          pointRadius: 4,
+          pointBackgroundColor: "#fff",
+          pointBorderColor: "#91baff"
+        }]
+      },
+
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        plugins: {
+          legend: {
+            display: false
+          }
+        },
+
+        scales: {
+          x: {
+            ticks: {
+              color: "#999"
+            },
+            grid: {
+              display: false
+            }
+          },
+
+          y: {
+            beginAtZero: true,
+            ticks: {
+              color: "#999",
+              precision: 0
+            },
+            grid: {
+              color: "rgba(255,255,255,.07)"
+            }
+          }
+        }
+      }
+    });
+
+    // RECENT VISITORS
+    const container = $("recentVisitors");
+    container.textContent = "";
+
+    if (!recent.data.length) {
+      container.textContent = "Belum ada pengunjung.";
+    } else {
+      recent.data.forEach(visitor => {
+        const row = document.createElement("div");
+        row.className = "recent-visitor";
+
+        const info = document.createElement("div");
+        info.className = "recent-visitor-info";
+
+        const page = document.createElement("strong");
+        page.textContent = visitor.page || "Unknown Page";
+
+        const device = document.createElement("small");
+        device.textContent = visitor.device_type || "Unknown";
+
+        const time = document.createElement("span");
+        time.className = "recent-visitor-time";
+
+        time.textContent = "Kunjungan terakhir: " +
+  new Date(visitor.last_seen).toLocaleString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+  });
+
+        info.append(page, device);
+        row.append(info, time);
+        container.appendChild(row);
+      });
+    }
+
+    $("visitorUpdated").textContent =
+      "Last updated: " +
+      new Date().toLocaleTimeString("id-ID");
+
+  } catch (error) {
+    console.error("Visitor Analytics Error:", error);
+
+    $("recentVisitors").textContent =
+      "Gagal memuat data: " + error.message;
+
+  } finally {
+    refresh.disabled = false;
+    refresh.textContent = "↻ Refresh";
+  }
+}
+
+// MOST VISITED PAGES
+async function loadMostVisitedPages() {
+  const container = $("mostVisitedPages");
+  container.textContent = "Loading pages...";
+
+  const { data, error } = await db
+    .from("visitor_sessions")
+    .select("page");
+
+  if (error) {
+    container.textContent = "Gagal memuat halaman.";
+    console.error(error);
+    return;
+  }
+
+  const pageCounts = {};
+
+  data.forEach(visitor => {
+    const page = visitor.page || "Unknown";
+
+    pageCounts[page] = (pageCounts[page] || 0) + 1;
+  });
+
+  const pages = Object.entries(pageCounts)
+    .sort((a, b) => b[1] - a[1]);
+
+  container.textContent = "";
+
+  if (!pages.length) {
+    container.textContent = "Belum ada data halaman.";
+    return;
+  }
+
+  const maxCount = pages[0][1];
+
+  pages.forEach(([page, count]) => {
+    const item = document.createElement("div");
+    item.className = "most-page-item";
+
+    const info = document.createElement("div");
+    info.className = "most-page-info";
+
+    const name = document.createElement("span");
+    name.textContent = page;
+
+    const total = document.createElement("strong");
+    total.textContent = count + " visits";
+
+    const bar = document.createElement("div");
+    bar.className = "most-page-bar";
+
+    const fill = document.createElement("div");
+    fill.className = "most-page-fill";
+    fill.style.width = (count / maxCount * 100) + "%";
+
+    info.append(name, total);
+    bar.appendChild(fill);
+    item.append(info, bar);
+
+    container.appendChild(item);
+  });
+}
+  
+  /* SMOOTH PAGE NAVIGATION */
+
+const pageNames = {
+  dashboard: "Overview",
+  music: "Music Library",
+  messages: "Messages",
+  guestbook: "Guestbook",
+  portfolio: "Portfolio",
+  blog: "Blog"
+};
+
+let currentPage = "dashboard";
+
+document.querySelectorAll(".nav-item").forEach(button => {
+  button.addEventListener("click", () => {
+    const page = button.dataset.page;
+
+    if (page === currentPage) return;
+
+    document.querySelectorAll(".nav-item").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    const oldPage = $("page-" + currentPage);
+    const newPage = $("page-" + page);
+
+    oldPage.classList.remove("page-enter");
+    oldPage.classList.add("page-exit");
+
+    setTimeout(() => {
+      oldPage.hidden = true;
+      oldPage.classList.remove("page-exit");
+
+      newPage.hidden = false;
+      newPage.classList.remove("page-enter");
+
+      void newPage.offsetWidth;
+
+      newPage.classList.add("page-enter");
+
+      $("pageTitle").textContent = pageNames[page];
+      currentPage = page;
+    }, 180);
+  });
+});
+
+
+  
+/* =========================
+   LIQUID GLASS INDICATOR
+========================= */
+
+const nav = document.querySelector(".side-nav");
+const glass = document.querySelector(".nav-glass");
+const navItems = document.querySelectorAll(".nav-item");
+
+
+function moveGlass(target, instant = false) {
+  if (!target || !glass || !nav) return;
+
+  const navRect = nav.getBoundingClientRect();
+  const targetRect = target.getBoundingClientRect();
+
+  // Posisi dalam area scroll
+  const left =
+  targetRect.left - navRect.left -
+  nav.clientLeft + nav.scrollLeft + 5;
+
+const top = target.offsetTop;
+
+  if (instant) {
+    glass.style.transition = "none";
+  }
+
+  glass.style.left = `${left}px`;
+  glass.style.top = `${top}px`;
+  glass.style.width = `${targetRect.width}px`;
+  glass.style.height = `${targetRect.height}px`;
+  glass.style.opacity = "1";
+
+  if (instant) {
+    requestAnimationFrame(() => {
+      glass.style.transition = "";
+    });
+  }
+}
+
+
+function initGlass() {
+  const active = document.querySelector(".nav-item.active");
+  if (active) moveGlass(active, true);
+}
+
+navItems.forEach(item => {
+  item.addEventListener("click", () => {
+    requestAnimationFrame(() => moveGlass(item));
+  });
+});
+
+nav.addEventListener("scroll", () => {
+  const active = document.querySelector(".nav-item.active");
+
+  if (active) {
+    moveGlass(active, true);
+  }
+});
+
+window.addEventListener("resize", initGlass);
+window.addEventListener("load", initGlass);
+
+  
+
+  /* LOGIN DISPLAY */
+
   function show(loggedIn) {
-    $("loginView").hidden = loggedIn;
-    $("adminView").hidden = !loggedIn;
-    if (loggedIn) { loadSongs(); loadMessages(); loadGuestbook(); }
+  $("loginView").hidden = loggedIn;
+  $("adminView").hidden = !loggedIn;
+
+  if (loggedIn) {
+    loadSongs();
+    loadMessages();
+    loadGuestbook();
+    loadProjects();
+    loadPosts();
+    loadAnalytics();
+    loadActivityLogs();
+    loadSystemHealth();
+    loadVisitorAnalytics();
+    loadMostVisitedPages();
+
+    startDashboardAutoRefresh();
+  } else {
+    stopDashboardAutoRefresh();
+  }
+
+  requestAnimationFrame(() => {
+    initGlass();
+  });
+  }
+
+
+  function showLoginError(message) {
+  const card = document.querySelector(".login-card");
+  const email = $("email");
+  const password = $("password");
+  const msg = $("loginMsg");
+
+  card.classList.remove("shake");
+  void card.offsetWidth;
+
+  card.classList.add("shake", "login-error");
+
+  email.classList.add("input-error");
+  password.classList.add("input-error");
+
+  msg.textContent = message;
+  msg.classList.remove("show-error");
+  void msg.offsetWidth;
+  msg.classList.add("show-error");
+
+  setTimeout(() => {
+    card.classList.remove("login-error");
+    email.classList.remove("input-error");
+    password.classList.remove("input-error");
+  }, 1800);
   }
 
   async function init() {
@@ -100,145 +1554,946 @@
   }
 
   $("loginBtn").onclick = async () => {
-    $("loginMsg").textContent = "";
+  const btn = $("loginBtn");
+
+  $("loginMsg").textContent = "";
+
+  btn.disabled = true;
+  btn.classList.add("loading");
+  btn.innerHTML = `
+    <span class="login-spinner"></span>
+    Signing in...
+  `;
+
+  try {
     const { error } = await db.auth.signInWithPassword({
       email: $("email").value.trim(),
-      password: $("password").value,
+      password: $("password").value
     });
-    if (error) { $("loginMsg").textContent = "Email atau kata sandi salah."; return; }
+
+    if (error) {
+  showLoginError("Email atau kata sandi salah.");
+  return;
+    }
+
     show(true);
+
+  } catch (err) {
+    $("loginMsg").textContent = "Terjadi kesalahan. Coba lagi.";
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove("loading");
+    btn.innerHTML = `Sign in <span>[enter]</span>`;
+  }
+};
+
+  $("logoutBtn").onclick = async () => {
+    await db.auth.signOut();
+    show(false);
   };
 
-  $("logoutBtn").onclick = async () => { await db.auth.signOut(); show(false); };
+  /* UPLOAD SONG */
 
   $("uploadBtn").onclick = async () => {
     const msg = $("uploadMsg");
     const title = $("title").value.trim();
     const artist = $("artist").value.trim();
     const file = $("file").files[0];
+
     msg.className = "msg";
-    if (!title || !file) { msg.className = "msg err"; msg.textContent = "Isi judul dan pilih file MP3."; return; }
+
+    if (!title || !file) {
+      msg.className = "msg err";
+      msg.textContent = "Isi judul dan pilih file MP3.";
+      return;
+    }
 
     msg.textContent = "Mengupload...";
     $("uploadBtn").disabled = true;
+
     try {
       const ext = file.name.split(".").pop().toLowerCase();
       const path = Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
-      const up = await db.storage.from("music").upload(path, file, { contentType: file.type });
+
+      const up = await db.storage.from("music").upload(path, file, {
+        contentType: file.type
+      });
+
       if (up.error) throw up.error;
+
       const { data: pub } = db.storage.from("music").getPublicUrl(path);
-      let cover_url = null, cover_path = null;
+
+      let cover_url = null;
+      let cover_path = null;
+
       const cover = $("cover").files[0];
+
       if (cover) {
         const cext = cover.name.split(".").pop().toLowerCase();
         cover_path = "cover-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + cext;
-        const cu = await db.storage.from("music").upload(cover_path, cover, { contentType: cover.type });
+
+        const cu = await db.storage.from("music").upload(cover_path, cover, {
+          contentType: cover.type
+        });
+
         if (cu.error) throw cu.error;
+
         cover_url = db.storage.from("music").getPublicUrl(cover_path).data.publicUrl;
       }
-      const ins = await db.from("songs").insert({ title, artist, url: pub.publicUrl, file_path: path, cover_url, cover_path });
+
+      const ins = await db.from("songs").insert({
+        title,
+        artist,
+        url: pub.publicUrl,
+        file_path: path,
+        cover_url,
+        cover_path
+      });
+
       if (ins.error) throw ins.error;
-      $("title").value = ""; $("artist").value = ""; $("file").value = ""; $("cover").value = "";
+
+      $("title").value = "";
+      $("artist").value = "";
+      $("file").value = "";
+      $("cover").value = "";
+
       msg.textContent = "Lagu berhasil ditambahkan.";
-      loadSongs();
+      await loadSongs();
+
     } catch (e) {
       msg.className = "msg err";
       msg.textContent = "Gagal upload: " + (e.message || e);
+
     } finally {
       $("uploadBtn").disabled = false;
     }
   };
 
-  async function loadSongs() {
-    const { data, error } = await db.from("songs").select("*").order("created_at", { ascending: false });
-    const ul = $("list");
-    ul.textContent = "";
-    if (error) { ul.textContent = "Gagal memuat daftar."; return; }
-    if (!data.length) { ul.textContent = "Belum ada lagu. Tambahkan yang pertama di atas."; return; }
-    data.forEach((s) => {
-      const li = document.createElement("li");
-      const info = document.createElement("div");
-      info.textContent = s.title;
-      const small = document.createElement("small");
-      small.textContent = s.artist || "";
-      info.appendChild(small);
-      const del = document.createElement("button");
-      del.className = "del";
-      del.textContent = "Hapus";
-      del.onclick = () => removeSong(s);
-      li.append(info, del);
-      ul.appendChild(li);
-    });
+  /* LOAD SONGS + STATISTICS */
+
+  
+
+async function loadSongs() {
+  const { data, error } = await db.from("songs")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  const ul = $("list");
+  ul.textContent = "";
+
+  if (error) {
+    ul.textContent = "Gagal memuat daftar.";
+    $("statSongs").textContent = "!";
+    return;
   }
 
-  async function removeSong(s) {
-    if (!confirm("Hapus \"" + s.title + "\"?")) return;
-    await db.storage.from("music").remove([s.file_path, s.cover_path].filter(Boolean));
-    await db.from("songs").delete().eq("id", s.id);
-    loadSongs();
+  $("statSongs").textContent = data.length;
+
+  if (!data.length) {
+    ul.textContent = "Belum ada lagu. Tambahkan yang pertama di atas.";
+    return;
   }
+
+  data.forEach((s) => {
+    const li = document.createElement("li");
+    li.className = "song-item";
+
+    const info = document.createElement("div");
+    info.className = "song-info";
+
+    const cover = document.createElement("img");
+    cover.className = "song-cover";
+    cover.alt = "Cover " + s.title;
+    cover.loading = "lazy";
+
+    if (s.cover_url) {
+      cover.src = s.cover_url;
+    } else if (s.cover_path) {
+      cover.src = db.storage.from("music")
+        .getPublicUrl(s.cover_path).data.publicUrl;
+    } else {
+      cover.src = "https://placehold.co/100x100/222/aaa?text=♫";
+    }
+
+    const details = document.createElement("div");
+    details.className = "song-details";
+
+    const title = document.createElement("strong");
+    title.textContent = s.title;
+
+    const artist = document.createElement("small");
+    artist.textContent = s.artist || "Unknown Artist";
+
+    details.append(title, artist);
+    info.append(cover, details);
+
+    const actions = document.createElement("div");
+    actions.className = "song-actions";
+
+    const edit = document.createElement("button");
+    edit.className = "edit-song-btn";
+    edit.textContent = "Edit";
+    edit.onclick = () => openEditSong(s);
+
+    const del = document.createElement("button");
+    del.className = "del";
+    del.textContent = "Hapus";
+    del.onclick = () => removeSong(s);
+
+    actions.append(edit, del);
+    li.append(info, actions);
+    ul.appendChild(li);
+  });
+}
+
+  async function removeSong(song) {
+  const confirmed = await customConfirm(
+    "Delete Song?",
+    `Are you sure you want to delete "${song.title}"?`
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await db
+    .from("songs")
+    .delete()
+    .eq("id", song.id);
+
+  if (error) {
+    console.error(error);
+    showToast("Delete Failed", error.message, "!");
+    return;
+  }
+
+  const files = [];
+
+  if (song.file_path) files.push(song.file_path);
+  if (song.cover_path) files.push(song.cover_path);
+
+  if (files.length) {
+    const { error: storageError } = await db
+      .storage.from("music")
+      .remove(files);
+
+    if (storageError) {
+      console.error(storageError);
+    }
+  }
+
+  await logActivity("Delete Song", song.title);
+  await loadSongs();
+
+  showToast(
+    "Song Deleted",
+    `${song.title} has been removed.`,
+    "✓"
+  );
+  }
+
+  
+/* =========================
+   EDIT SONG
+========================= */
+
+let currentEditingSong = null;
+
+function openEditSong(song) {
+  currentEditingSong = song;
+
+  $("editSongTitle").value = song.title || "";
+  $("editSongArtist").value = song.artist || "";
+  $("editSongCover").value = "";
+
+  $("editSongMsg").textContent = "";
+  $("editSongMsg").className = "msg";
+
+  $("editSongModal").hidden = false;
+}
+
+function closeEditSong() {
+  $("editSongModal").hidden = true;
+  currentEditingSong = null;
+  $("editSongCover").value = "";
+}
+
+$("editSongClose").onclick = closeEditSong;
+$("editSongCancel").onclick = closeEditSong;
+
+
+/* SAVE CHANGES */
+
+$("editSongSave").onclick = async () => {
+  if (!currentEditingSong) return;
+
+  const song = currentEditingSong;
+  const title = $("editSongTitle").value.trim();
+  const artist = $("editSongArtist").value.trim();
+  const newCover = $("editSongCover").files[0];
+  const msg = $("editSongMsg");
+  const saveBtn = $("editSongSave");
+
+  msg.className = "msg";
+
+  if (!title) {
+    msg.className = "msg err";
+    msg.textContent = "Judul lagu tidak boleh kosong.";
+    return;
+  }
+
+  saveBtn.disabled = true;
+  msg.textContent = "Menyimpan perubahan...";
+
+  let uploadedCoverPath = null;
+
+  try {
+    const updateData = {
+      title,
+      artist
+    };
+
+    /* UPLOAD NEW COVER IF SELECTED */
+
+    if (newCover) {
+      const ext = newCover.name.split(".").pop().toLowerCase();
+
+      uploadedCoverPath =
+        "cover-" + Date.now() + "-" +
+        Math.random().toString(36).slice(2, 8) + "." + ext;
+
+      const upload = await db.storage.from("music").upload(
+        uploadedCoverPath,
+        newCover,
+        { contentType: newCover.type }
+      );
+
+      if (upload.error) throw upload.error;
+
+      const publicUrl = db.storage.from("music")
+        .getPublicUrl(uploadedCoverPath).data.publicUrl;
+
+      updateData.cover_path = uploadedCoverPath;
+      updateData.cover_url = publicUrl;
+    }
+
+    /* UPDATE DATABASE */
+
+    const { error } = await db.from("songs")
+      .update(updateData)
+      .eq("id", song.id);
+
+    if (error) throw error;
+
+    /* DELETE OLD COVER AFTER SUCCESSFUL UPDATE */
+
+    if (uploadedCoverPath && song.cover_path) {
+      await db.storage.from("music").remove([song.cover_path]);
+    }
+
+    msg.className = "msg";
+    msg.textContent = "Perubahan berhasil disimpan.";
+
+    await loadSongs();
+
+    setTimeout(() => {
+      closeEditSong();
+    }, 700);
+
+  } catch (e) {
+    /* REMOVE NEW COVER IF UPDATE FAILED */
+
+    if (uploadedCoverPath) {
+      await db.storage.from("music").remove([uploadedCoverPath]);
+    }
+
+    msg.className = "msg err";
+    msg.textContent = "Gagal menyimpan: " + (e.message || e);
+
+  } finally {
+    saveBtn.disabled = false;
+  }
+};
+
+
+
+
+
+  /* LOAD MESSAGES + STATISTICS */
 
   async function loadMessages() {
-    const { data, error } = await db.from("messages").select("*").order("created_at", { ascending: false });
+    const { data, error } = await db.from("messages")
+      .select("*")
+      .order("created_at", { ascending: false });
+
     const ul = $("inbox");
     ul.textContent = "";
-    if (error) { ul.textContent = "Gagal memuat pesan."; return; }
-    if (!data.length) { ul.textContent = "Belum ada pesan."; return; }
+
+    if (error) {
+      ul.textContent = "Gagal memuat pesan.";
+      $("statMessages").textContent = "!";
+      return;
+    }
+
+    $("statMessages").textContent = data.length;
+
+    if (!data.length) {
+  const li = document.createElement("li");
+  li.textContent = "Belum ada pesan.";
+  ul.appendChild(li);
+  return;
+    }
+
     data.forEach((m) => {
       const li = document.createElement("li");
       const body = document.createElement("div");
       body.className = "body";
 
       const name = document.createElement("strong");
-      name.textContent = m.name;
+      name.textContent = m.name || "Tanpa nama";
 
       const meta = document.createElement("small");
-      const hasMail = m.email.includes("@");
+      const email = m.email || "";
+      const hasMail = email.includes("@");
+
       const mail = document.createElement(hasMail ? "a" : "span");
-      if (hasMail) mail.href = "mailto:" + encodeURIComponent(m.email);
-      mail.textContent = m.email;
-      meta.append(mail, " | " + new Date(m.created_at).toLocaleString("id-ID"));
+
+      if (hasMail) {
+        mail.href = "mailto:" + email;
+      }
+
+      mail.textContent = email;
+
+      meta.append(
+        mail,
+        " | " + new Date(m.created_at).toLocaleString("id-ID")
+      );
 
       const txt = document.createElement("p");
       txt.className = "txt";
-      txt.textContent = m.message;
+      txt.textContent = m.message || "";
 
       body.append(name, meta, txt);
 
       const del = document.createElement("button");
       del.className = "del";
       del.textContent = "Hapus";
-      del.onclick = async () => {
-        if (!confirm("Hapus pesan dari " + m.name + "?")) return;
-        await db.from("messages").delete().eq("id", m.id);
-        loadMessages();
-      };
+
+      del.onclick = () => removeMessage(m);
 
       li.append(body, del);
       ul.appendChild(li);
     });
   }
 
+  async function removeMessage(message) {
+  const confirmed = await customConfirm(
+    "Delete Message?",
+    "Are you sure you want to delete this message?"
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await db
+    .from("messages")
+    .delete()
+    .eq("id", message.id);
+
+  if (error) {
+    console.error(error);
+    showToast("Delete Failed", error.message, "!");
+    return;
+  }
+
+  await logActivity("Delete Message", "Message deleted");
+  await loadMessages();
+
+  showToast(
+    "Message Deleted",
+    "Message has been removed.",
+    "✓"
+  );
+  }
+
+  async function removeGuestbook(entry) {
+  const confirmed = await customConfirm(
+    "Delete Guestbook?",
+    `Are you sure you want to delete the entry from "${entry.name || "pengunjung"}"?`
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await db
+    .from("guestbook")
+    .delete()
+    .eq("id", entry.id);
+
+  if (error) {
+    console.error(error);
+    showToast("Delete Failed", error.message, "!");
+    return;
+  }
+
+  await logActivity("Delete Guestbook", entry.name || "Tanpa nama");
+  await loadGuestbook();
+
+  showToast("Guestbook Deleted", "Entry has been removed.", "✓");
+  }
+
+  /* =========================
+     PORTFOLIO + BLOG
+     (gambar diperkecil otomatis, disimpan di bucket "media")
+  ========================= */
+
+  function setMsg(id, text, bad) {
+    const el = $(id);
+    el.className = bad ? "msg err" : "msg";
+    el.textContent = text;
+  }
+
+  function shrinkImage(file, maxW) {
+    return new Promise((resolve) => {
+      if (
+        !file.type.startsWith("image/") ||
+        file.type === "image/gif" ||
+        file.type === "image/svg+xml"
+      ) {
+        return resolve(file);
+      }
+
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob((b) => resolve(b || file), "image/jpeg", 0.85);
+      };
+
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(file);
+      };
+
+      img.src = url;
+    });
+  }
+
+  async function uploadMedia(file) {
+    const blob = await shrinkImage(file, 1200);
+    const ext = blob.type === "image/jpeg"
+      ? "jpg"
+      : file.name.split(".").pop().toLowerCase();
+    const path = Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
+
+    const up = await db.storage.from("media").upload(path, blob, {
+      contentType: blob.type || file.type
+    });
+
+    if (up.error) throw up.error;
+
+    return {
+      path,
+      url: db.storage.from("media").getPublicUrl(path).data.publicUrl
+    };
+  }
+
+  function buildContentRow(item, sub, onDelete, extra) {
+    const li = document.createElement("li");
+    li.className = "song-item";
+
+    const info = document.createElement("div");
+    info.className = "song-info";
+
+    const thumb = document.createElement("img");
+    thumb.className = "song-cover";
+    thumb.alt = item.title;
+    thumb.loading = "lazy";
+    thumb.src = item.image_url ||
+      "https://placehold.co/100x100/222/aaa?text=" +
+      encodeURIComponent((Array.from(item.title)[0] || "?").toUpperCase());
+
+    const details = document.createElement("div");
+    details.className = "song-details";
+
+    const title = document.createElement("strong");
+    title.textContent = item.title;
+
+    const small = document.createElement("small");
+    small.textContent = sub;
+
+    details.append(title, small);
+    info.append(thumb, details);
+
+    const actions = document.createElement("div");
+    actions.className = "song-actions";
+
+    const del = document.createElement("button");
+    del.className = "del";
+    del.textContent = "Hapus";
+    del.onclick = onDelete;
+
+    if (extra) actions.appendChild(extra);
+    actions.appendChild(del);
+    li.append(info, actions);
+    return li;
+  }
+
+
+  /* CUSTOM PORTFOLIO DROPDOWN */
+
+const portfolioDropdown = document.getElementById("portfolioDropdown");
+
+if (portfolioDropdown) {
+  const trigger = portfolioDropdown.querySelector(".dropdown-trigger");
+  const triggerText = trigger.querySelector("span");
+  const hiddenInput = document.getElementById("pCat");
+  const options = portfolioDropdown.querySelectorAll(".dropdown-menu button");
+
+  trigger.addEventListener("click", () => {
+    portfolioDropdown.classList.toggle("active");
+  });
+
+  options.forEach(option => {
+    option.addEventListener("click", () => {
+      const value = option.dataset.value;
+
+      hiddenInput.value = value;
+      triggerText.textContent = value;
+
+      options.forEach(item => item.classList.remove("selected"));
+      option.classList.add("selected");
+
+      portfolioDropdown.classList.remove("active");
+    });
+  });
+
+  document.addEventListener("click", event => {
+    if (!portfolioDropdown.contains(event.target)) {
+      portfolioDropdown.classList.remove("active");
+    }
+  });
+
+  options[0].classList.add("selected");
+}
+
+  /* ----- Portfolio ----- */
+
+  $("pBtn").onclick = async () => {
+    const title = $("pTitle").value.trim();
+    const category = $("pCat").value.trim() || "Web design";
+    const link = $("pLink").value.trim();
+    const file = $("pImg").files[0];
+
+    if (!title) {
+      setMsg("pMsg", "Isi judul proyek.", true);
+      return;
+    }
+
+    if (link && !/^https?:\/\//i.test(link)) {
+      setMsg("pMsg", "Link harus diawali http:// atau https://", true);
+      return;
+    }
+
+    setMsg("pMsg", "Menyimpan...");
+    $("pBtn").disabled = true;
+
+    try {
+      let img = { url: null, path: null };
+      if (file) img = await uploadMedia(file);
+
+      const ins = await db.from("projects").insert({
+        title,
+        category,
+        link_url: link || null,
+        image_url: img.url,
+        image_path: img.path
+      });
+
+      if (ins.error) throw ins.error;
+
+      $("pTitle").value = "";
+      $("pCat").value = "";
+      $("pLink").value = "";
+      $("pImg").value = "";
+
+      setMsg("pMsg", "Proyek ditambahkan.");
+      await logActivity("Add Project", title);
+      await loadProjects();
+      showToast("Project Added", `${title} is now on your portfolio.`, "✓");
+
+    } catch (e) {
+      setMsg("pMsg", "Gagal: " + (e.message || e), true);
+
+    } finally {
+      $("pBtn").disabled = false;
+    }
+  };
+
+  async function loadProjects() {
+    const { data, error } = await db.from("projects")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    const ul = $("pList");
+    ul.textContent = "";
+
+    if (error) {
+      ul.textContent = "Gagal memuat proyek.";
+      return;
+    }
+
+    if (!data.length) {
+  const li = document.createElement("li");
+  li.textContent = "Belum ada proyek. Tambahkan yang pertama.";
+  ul.appendChild(li);
+  return;
+    }
+
+    data.forEach((p) => {
+      ul.appendChild(buildContentRow(p, p.category, () => removeProject(p)));
+    });
+  }
+
+  async function removeProject(project) {
+    const confirmed = await customConfirm(
+      "Delete Project?",
+      `Are you sure you want to delete "${project.title}"?`
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await db
+      .from("projects")
+      .delete()
+      .eq("id", project.id);
+
+    if (error) {
+      console.error(error);
+      showToast("Delete Failed", error.message, "!");
+      return;
+    }
+
+    if (project.image_path) {
+      const { error: storageError } = await db
+        .storage.from("media")
+        .remove([project.image_path]);
+
+      if (storageError) console.error(storageError);
+    }
+
+    await logActivity("Delete Project", project.title);
+    await loadProjects();
+
+    showToast("Project Deleted", `${project.title} has been removed.`, "✓");
+  }
+
+  /* ----- Blog ----- */
+
+  $("bBtn").onclick = async () => {
+    const title = $("bTitle").value.trim();
+    const category = $("bCat").value.trim() || "Umum";
+    const body = $("bBody").value.trim();
+    const dateVal = $("bDate").value;
+    const file = $("bImg").files[0];
+
+    if (!title || !body) {
+      setMsg("bMsg", "Isi judul dan isi tulisan.", true);
+      return;
+    }
+
+    setMsg("bMsg", "Menyimpan...");
+    $("bBtn").disabled = true;
+
+    try {
+      let img = { url: null, path: null };
+      if (file) img = await uploadMedia(file);
+
+      const payload = {
+        title,
+        category,
+        body,
+        image_url: img.url,
+        image_path: img.path
+      };
+
+      // Tanggal kustom (jam 12:00 supaya tidak bergeser hari karena zona waktu)
+      if (dateVal) {
+        payload.created_at = new Date(dateVal + "T12:00:00").toISOString();
+      }
+
+      const ins = await db.from("posts").insert(payload);
+
+      if (ins.error) throw ins.error;
+
+      $("bTitle").value = "";
+      $("bCat").value = "";
+      $("bBody").value = "";
+      $("bImg").value = "";
+      $("bDate").value = "";
+
+      setMsg("bMsg", "Tulisan diterbitkan.");
+      await logActivity("Publish Post", title);
+      await loadPosts();
+      showToast("Post Published", `${title} is now on your blog.`, "✓");
+
+    } catch (e) {
+      setMsg("bMsg", "Gagal: " + (e.message || e), true);
+
+    } finally {
+      $("bBtn").disabled = false;
+    }
+  };
+
+  async function loadPosts() {
+    const { data, error } = await db.from("posts")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    const ul = $("bList");
+    ul.textContent = "";
+
+    if (error) {
+      ul.textContent = "Gagal memuat tulisan.";
+      return;
+    }
+
+    if (!data.length) {
+  const li = document.createElement("li");
+  li.textContent = "Belum ada tulisan. Terbitkan yang pertama.";
+  ul.appendChild(li);
+  return;
+    }
+
+    data.forEach((p) => {
+      const sub = p.category + " | " +
+        new Date(p.created_at).toLocaleDateString("id-ID");
+
+      const dateInput = document.createElement("input");
+      dateInput.type = "date";
+      dateInput.value = toDateInput(p.created_at);
+      dateInput.title = "Ubah tanggal tulisan";
+      dateInput.setAttribute("aria-label", "Ubah tanggal " + p.title);
+      dateInput.style.cssText =
+        "width:auto;padding:6px 8px;font:inherit;font-size:13px;color:inherit;" +
+        "background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);" +
+        "border-radius:8px;";
+      dateInput.onchange = () => changePostDate(p, dateInput.value);
+
+      ul.appendChild(buildContentRow(p, sub, () => removePost(p), dateInput));
+    });
+  }
+
+  function toDateInput(iso) {
+    const d = new Date(iso);
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  async function changePostDate(post, value) {
+    if (!value) return;
+
+    const { error } = await db
+      .from("posts")
+      .update({ created_at: new Date(value + "T12:00:00").toISOString() })
+      .eq("id", post.id);
+
+    if (error) {
+      console.error(error);
+      showToast("Update Failed", error.message, "!");
+      return;
+    }
+
+    await logActivity("Update Post Date", post.title);
+    await loadPosts();
+
+    showToast("Date Updated", `${post.title} date has been changed.`, "✓");
+  }
+
+  async function removePost(post) {
+    const confirmed = await customConfirm(
+      "Delete Post?",
+      `Are you sure you want to delete "${post.title}"?`
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await db
+      .from("posts")
+      .delete()
+      .eq("id", post.id);
+
+    if (error) {
+      console.error(error);
+      showToast("Delete Failed", error.message, "!");
+      return;
+    }
+
+    if (post.image_path) {
+      const { error: storageError } = await db
+        .storage.from("media")
+        .remove([post.image_path]);
+
+      if (storageError) console.error(storageError);
+    }
+
+    await logActivity("Delete Post", post.title);
+    await loadPosts();
+
+    showToast("Post Deleted", `${post.title} has been removed.`, "✓");
+  }
+
+  /* LOAD GUESTBOOK + STATISTICS */
+
   async function loadGuestbook() {
-    const { data, error } = await db.from("guestbook").select("*").order("created_at", { ascending: false });
+    const { data, error } = await db.from("guestbook")
+      .select("*")
+      .order("created_at", { ascending: false });
+
     const ul = $("gb");
     ul.textContent = "";
-    if (error) { ul.textContent = "Gagal memuat guestbook."; return; }
-    if (!data.length) { ul.textContent = "Belum ada entri."; return; }
+
+    if (error) {
+      ul.textContent = "Gagal memuat guestbook.";
+      $("statGuestbook").textContent = "!";
+      return;
+    }
+
+    $("statGuestbook").textContent = data.length;
+
+    if (!data.length) {
+  const li = document.createElement("li");
+  li.textContent = "Belum ada entri.";
+  ul.appendChild(li);
+  return;
+    }
+
     data.forEach((g) => {
       const li = document.createElement("li");
       const body = document.createElement("div");
       body.className = "body";
 
       const name = document.createElement("strong");
-      name.textContent = g.name;
+      name.textContent = g.name || "Tanpa nama";
 
       const meta = document.createElement("small");
-      meta.textContent = (g.approved ? "Tampil" : "Menunggu persetujuan") + " | " + new Date(g.created_at).toLocaleString("id-ID");
+      meta.textContent =
+        (g.approved ? "Tampil" : "Menunggu persetujuan") +
+        " | " +
+        new Date(g.created_at).toLocaleString("id-ID");
 
       const txt = document.createElement("p");
       txt.className = "txt";
-      txt.textContent = g.message;
+      txt.textContent = g.message || "";
 
       body.append(name, meta, txt);
 
@@ -248,19 +2503,20 @@
       const toggle = document.createElement("button");
       toggle.className = "ok";
       toggle.textContent = g.approved ? "Sembunyikan" : "Setujui";
+
       toggle.onclick = async () => {
-        await db.from("guestbook").update({ approved: !g.approved }).eq("id", g.id);
+        await db.from("guestbook")
+          .update({ approved: !g.approved })
+          .eq("id", g.id);
+
         loadGuestbook();
       };
 
       const del = document.createElement("button");
       del.className = "del";
       del.textContent = "Hapus";
-      del.onclick = async () => {
-        if (!confirm("Hapus entri dari " + g.name + "?")) return;
-        await db.from("guestbook").delete().eq("id", g.id);
-        loadGuestbook();
-      };
+
+      del.onclick = () => removeGuestbook(g);
 
       acts.append(toggle, del);
       li.append(body, acts);
@@ -269,6 +2525,43 @@
   }
 
   init();
+
+  // ==============================
+// AUTO REFRESH DASHBOARD
+// ==============================
+
+let dashboardAutoRefresh = null;
+
+function startDashboardAutoRefresh() {
+  // Hindari interval ganda
+  if (dashboardAutoRefresh) {
+    clearInterval(dashboardAutoRefresh);
+  }
+
+  dashboardAutoRefresh = setInterval(() => {
+    // Hanya refresh saat dashboard sedang terbuka
+    if (
+      $("adminView").style.display !== "none" &&
+      document.visibilityState === "visible"
+    ) {
+      loadAnalytics();
+      loadActivityLogs();
+      loadSystemHealth();
+      loadVisitorAnalytics();
+      loadMostVisitedPages();
+    }
+  }, 30000);
+}
+
+function stopDashboardAutoRefresh() {
+  if (dashboardAutoRefresh) {
+    clearInterval(dashboardAutoRefresh);
+    dashboardAutoRefresh = null;
+  }
+}
+  
 </script>
+
+
 </body>
 </html>

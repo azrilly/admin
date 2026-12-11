@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
   <title>Admin Control Panel</title>
   
 <link rel="icon" type="image/jpeg" href="https://u.pone.rs/gzhilojy.jpg">
@@ -39,6 +40,7 @@
           type="password"
           id="password"
           placeholder="Password"
+          autocomplete="current-password"
         >
 
         <button type="button" id="togglePassword" class="toggle-password" aria-label="Toggle password visibility">
@@ -177,7 +179,7 @@
                 <p>Live system monitoring</p>
               </div>
 
-              <button id="refreshHealth" onclick="loadSystemHealth()">
+              <button id="refreshHealth" type="button">
                 ↻ Refresh
               </button>
             </div>
@@ -218,7 +220,7 @@
                 <p>Website traffic overview</p>
               </div>
 
-              <button id="refreshVisitors" onclick="loadVisitorAnalytics()">
+              <button id="refreshVisitors" type="button">
                 ↻ Refresh
               </button>
             </div>
@@ -767,8 +769,8 @@
 
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script src="script.js" defer></script>
 <script src="time-theme.js" defer></script>
 

@@ -4,6 +4,42 @@ const SUPABASE_ANON_KEY = "sb_publishable_cz6CzgOI0H0WbSsNd07T-g_bKEz3qHB";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = (id) => document.getElementById(id);
 
+/* =========================
+   VALIDASI INPUT (sisi klien)
+   Catatan: validasi sebenarnya harus juga ada di Supabase (RLS + bucket).
+========================= */
+
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const AUDIO_EXTS = ["mp3", "wav", "ogg", "m4a", "aac", "flac"];
+
+function validateImage(file, maxMB = 8) {
+  if (!IMAGE_TYPES.includes(file.type)) {
+    throw new Error("Gambar harus JPG, PNG, WEBP, atau GIF.");
+  }
+  if (file.size > maxMB * 1024 * 1024) {
+    throw new Error("Ukuran gambar maksimal " + maxMB + " MB.");
+  }
+}
+
+function validateAudio(file, maxMB = 30) {
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  if (!file.type.startsWith("audio/") || !AUDIO_EXTS.includes(ext)) {
+    throw new Error("File audio harus " + AUDIO_EXTS.join(", ") + ".");
+  }
+  if (file.size > maxMB * 1024 * 1024) {
+    throw new Error("Ukuran audio maksimal " + maxMB + " MB.");
+  }
+}
+
+function safeHttpUrl(value) {
+  try {
+    const u = new URL(value);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 function getTimePhase(date = new Date()) {
   const time = date.getHours() + date.getMinutes() / 60;
 
@@ -840,32 +876,6 @@ function show(loggedIn) {
   });
 }
 
-function showLoginError(message) {
-  const card = document.querySelector(".login-card");
-  const email = $("email");
-  const password = $("password");
-  const msg = $("loginMsg");
-
-  card.classList.remove("shake");
-  void card.offsetWidth;
-
-  card.classList.add("shake", "login-error");
-
-  email.classList.add("input-error");
-  password.classList.add("input-error");
-
-  msg.textContent = message;
-  msg.classList.remove("show-error");
-  void msg.offsetWidth;
-  msg.classList.add("show-error");
-
-  setTimeout(() => {
-    card.classList.remove("login-error");
-    email.classList.remove("input-error");
-    password.classList.remove("input-error");
-  }, 1800);
-}
-
 const MAX_PIN_ATTEMPTS = 3;
 const PIN_LOCKOUT_SECONDS = 30;
 
@@ -1069,15 +1079,44 @@ $("loginBtn").onclick = async () => {
         return;
       }
 
-      const { data, error } = await db.functions.invoke("verify-admin-pin", {
-        body: { pin },
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      // PIN diverifikasi di database (fungsi RPC verify_admin_pin), bukan Edge Function
+      const { data, error } = await db.rpc("verify_admin_pin", { pin });
 
       if (error || !data?.verified) {
-        console.error("Verify PIN error:", error, data);
+        const reason = data?.reason || "";
+
+        if (error) {
+          if (error.code === "PGRST202" || error.code === "42883") {
+            showErrorMsg("Fungsi verify_admin_pin belum dibuat. Jalankan 02-pin-rpc.sql.", 5000);
+          } else if (error.code === "42501" || error.code === "401") {
+            showErrorMsg("Akses ditolak. Silakan login ulang.", 4000);
+          } else {
+            showErrorMsg("Gagal memeriksa PIN: " + (error.message || "tidak diketahui"), 5000);
+          }
+          return;
+        }
+
+        if (reason === "locked") {
+          showErrorMsg("Terlalu banyak percobaan. Coba lagi dalam 15 menit.", 4000);
+          return;
+        }
+
+        if (reason === "not_admin") {
+          showErrorMsg("Akun ini belum terdaftar sebagai admin (tabel admin_users).", 4000);
+          return;
+        }
+
+        if (reason === "invalid_token") {
+          resetAuthForm();
+          showErrorMsg("Sesi tidak valid. Silakan login ulang.", 3000);
+          return;
+        }
+
+        if (reason === "hash_not_set") {
+          showErrorMsg("PIN belum diatur di database. Jalankan set_admin_pin.", 5000);
+          return;
+        }
+
         pinAttempts += 1;
 
         if (pinAttempts >= MAX_PIN_ATTEMPTS) {
@@ -1136,7 +1175,6 @@ $("loginBtn").onclick = async () => {
     preparePinStep(data.session.access_token);
 
   } catch (err) {
-    console.error("Login error:", err);
     showErrorMsg("Terjadi kesalahan. Coba lagi.", 2000);
   } finally {
     btn.classList.remove("loading");
@@ -1176,6 +1214,9 @@ $("uploadBtn").onclick = async () => {
   $("uploadBtn").disabled = true;
 
   try {
+    validateAudio(file);
+    if ($("cover").files[0]) validateImage($("cover").files[0], 5);
+
     const ext = file.name.split(".").pop().toLowerCase();
     const path = Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
 
@@ -1414,6 +1455,7 @@ $("editSongSave").onclick = async () => {
     /* UPLOAD NEW COVER IF SELECTED */
 
     if (newCover) {
+      validateImage(newCover, 5);
       const ext = newCover.name.split(".").pop().toLowerCase();
 
       uploadedCoverPath =
@@ -1609,8 +1651,7 @@ function shrinkImage(file, maxW) {
   return new Promise((resolve) => {
     if (
       !file.type.startsWith("image/") ||
-      file.type === "image/gif" ||
-      file.type === "image/svg+xml"
+      file.type === "image/gif"
     ) {
       return resolve(file);
     }
@@ -1644,6 +1685,7 @@ function shrinkImage(file, maxW) {
 }
 
 async function uploadMedia(file) {
+  validateImage(file);
   const blob = await shrinkImage(file, 1200);
   const ext = blob.type === "image/jpeg"
     ? "jpg"
@@ -1763,7 +1805,7 @@ $("pBtn").onclick = async () => {
     return;
   }
 
-  if (link && !/^https?:\/\//i.test(link)) {
+  if (link && !safeHttpUrl(link)) {
     setMsg("pMsg", "Link harus diawali http:// atau https://", true);
     return;
   }
@@ -2120,7 +2162,7 @@ $("editContentSave").onclick = async () => {
   if (isProject) {
     const link = $("editContentLink").value.trim();
 
-    if (link && !/^https?:\/\//i.test(link)) {
+    if (link && !safeHttpUrl(link)) {
       setMsg("editContentMsg", "Link harus diawali http:// atau https://", true);
       return;
     }
@@ -2266,6 +2308,9 @@ async function loadGuestbook() {
   });
 }
 
+$("refreshHealth").addEventListener("click", loadSystemHealth);
+$("refreshVisitors").addEventListener("click", loadVisitorAnalytics);
+
 init();
 
 // ==============================
@@ -2281,7 +2326,7 @@ function startDashboardAutoRefresh() {
 
   dashboardAutoRefresh = setInterval(() => {
     if (
-      $("adminView").style.display !== "none" &&
+      !$("adminView").hidden &&
       document.visibilityState === "visible"
     ) {
       loadAnalytics();
